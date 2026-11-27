@@ -1,7 +1,7 @@
 # Test Automation - Usage Guide
 
 ## Installation
-Install `com.fixer33.input-manager` (`https://github.com/Fixer33/InputManagerPackage.git`), then this package, through UPM Git URLs or `com.fixer33.package-installer`.
+Install `com.fixer33.input-manager` (`https://github.com/Fixer33/InputManagerPackage.git`), then this package (`https://github.com/Fixer33/Test-Automation-Package.git`), through UPM Git URLs or `com.fixer33.package-installer`.
 
 ## 1. Game test hooks
 Create `Assets/TestAutomation/<Game>.TestHooks.asmdef` referencing `com.fixer33.test-automation`, with define constraint `UNITY_EDITOR || DEVELOPMENT_BUILD`, and one class:

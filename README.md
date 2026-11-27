@@ -26,7 +26,7 @@ The package exists only in the Editor and development builds; release builds don
 
 Requires `com.fixer33.input-manager`. Install both with UPM: Package Manager → **+** → **Install package from git URL...**
 1. `https://github.com/Fixer33/InputManagerPackage.git`
-2. this package's Git URL
+2. `https://github.com/Fixer33/Test-Automation-Package.git`
 
 Optional parts compile automatically: the Input System device driver with `com.unity.inputsystem` 1.4+, host/client smoke roles with `com.unity.netcode.gameobjects`.
 
