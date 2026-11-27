@@ -1,0 +1,26 @@
+{
+    "name": "com.fixer33.test-automation.Netcode",
+    "rootNamespace": "Fixer33.TestAutomation.Netcode",
+    "references": [
+        "com.fixer33.test-automation",
+        "Unity.Netcode.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "FIXER33_NETCODE",
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.netcode.gameobjects",
+            "expression": "1.0.0",
+            "define": "FIXER33_NETCODE"
+        }
+    ],
+    "noEngineReferences": false
+}

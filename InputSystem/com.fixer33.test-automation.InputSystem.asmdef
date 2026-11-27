@@ -1,0 +1,26 @@
+{
+    "name": "com.fixer33.test-automation.InputSystem",
+    "rootNamespace": "Fixer33.TestAutomation.InputSystemSupport",
+    "references": [
+        "com.fixer33.test-automation",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "FIXER33_INPUT_SYSTEM",
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.4.0",
+            "define": "FIXER33_INPUT_SYSTEM"
+        }
+    ],
+    "noEngineReferences": false
+}
