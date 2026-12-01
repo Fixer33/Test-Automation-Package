@@ -1,3 +1,8 @@
+## [1.1.0] - 2026-12-02
+
+### Added
+- `PreflightChecks.ScanMissingReferences(paths)` (Editor): finds missing scripts and broken object references in prefabs and scenes, returns JSON. Used by the pre-flight check before a build is handed over.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

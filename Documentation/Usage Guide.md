@@ -93,6 +93,15 @@ unity command script eval 'Fixer33.TestAutomation.TestApi.GetState()'
 
 Co-op (NGO installed): start one instance with `-smokeRole host`, then one with `-smokeRole client`; the host waits for `NetcodeSmokeRoles.ExpectedPlayers` (default 2) before the scenario. The scene must contain the NetworkManager; its transport settings are used as they are (default 127.0.0.1:7777). If the game's own menu starts the network, set `SmokeRunner.RoleSetup` in the hooks instead.
 
+## 6. Pre-flight scan
+Before handing a change over, scan the prefabs and scenes it touched for missing scripts and broken references (from the live Editor):
+
+```bash
+unity command script eval 'Fixer33.TestAutomation.Editor.PreflightChecks.ScanMissingReferences("Assets/UI/Prefabs/Shop.prefab;Assets/Scenes/Lobby/Lobby.unity")'
+```
+
+Returns `{"checked":2,"problems":[{"asset","object","component","field","problem"}]}`. Scenes that aren't open are opened additively and closed again without saving.
+
 ## Pitfalls
 - Don't test by setting positions or calling gameplay methods; that tests the bot, not the game. Shortcuts belong in presets for setup only.
 - `WaitUntil` timeouts are real seconds; game-time waits (`Press`, `Move`, `WaitSeconds`) follow `Time.timeScale`.
