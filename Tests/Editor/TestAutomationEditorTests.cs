@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Fixer33.InputManager;
@@ -12,7 +13,38 @@ namespace Fixer33.TestAutomation.Tests
         public void SetUp() => GameInput.Reset();
 
         [TearDown]
-        public void TearDown() => GameInput.Reset();
+        public void TearDown()
+        {
+            TestApi.ResetStatics();
+            GameInput.Reset();
+        }
+
+        [Test]
+        public void UseInputDriver_DisposesTheReplacedDriverOnly()
+        {
+            var first = new DisposableDriver();
+            var second = new DisposableDriver();
+
+            TestApi.UseInputDriver(first);
+            TestApi.UseInputDriver(first);
+            Assert.AreEqual(0, first.Disposed);
+
+            TestApi.UseInputDriver(second);
+            Assert.AreEqual(1, first.Disposed);
+            Assert.AreEqual(0, second.Disposed);
+        }
+
+        [Test]
+        public void ResetStatics_DisposesTheCurrentDriver()
+        {
+            var driver = new DisposableDriver();
+            TestApi.UseInputDriver(driver);
+
+            TestApi.ResetStatics();
+            TestApi.ResetStatics();
+
+            Assert.AreEqual(1, driver.Disposed);
+        }
 
         [Test]
         public void StateJson_WritesValuesInOrder()
@@ -64,6 +96,15 @@ namespace Fixer33.TestAutomation.Tests
                 wait.MoveNext();
             });
             StringAssert.Contains("door opens", e.Message);
+        }
+
+        private sealed class DisposableDriver : IInputDriver, IDisposable
+        {
+            public int Disposed { get; private set; }
+            public void SetButton(string action, bool pressed) { }
+            public void SetVector(string action, Vector2 value) { }
+            public void ReleaseAll() { }
+            public void Dispose() => Disposed++;
         }
     }
 }

@@ -75,6 +75,42 @@ TestApi.UseInputDriver(new InputSystemDeviceDriver(new()
 
 The game's own Input Actions must have gamepad bindings for these controls.
 
+### Input and window focus
+With the Input System's default settings, a focus change resets or disables virtual devices, so held and pressed keys get lost while you work in another window.
+
+**By default** nothing has to be done: when `com.unity.inputsystem` is installed, the first input sent through `TestApi` in Play Mode (or a `TestApi.Run`) sets `backgroundBehavior = IgnoreFocus` and, in the Editor, `editorInputBehaviorInPlayMode = AllDeviceInputAlwaysGoesToGameView`, and keeps virtual devices from being reset when the Editor is activated again. The original values come back when Play Mode exits or the application quits. A test's end is not detected: call `TestInputFocus.Restore()` in teardown if the rest of the play session needs the original settings.
+
+**Opt out**, in the hooks or a test's setup (it is on again in the next play session):
+
+```csharp
+TestInputFocus.Automatic = false;
+```
+
+**Explicit control**, e.g. for input that does not go through `TestApi`:
+
+```csharp
+using (TestInputFocus.Ignore())
+{
+    // scopes nest; the original settings come back when the last one ends
+}
+```
+
+`TestInputFocus.Restore()` ends every scope at once.
+
+**A game's own `IInputDriver`** on virtual devices is covered as long as its input goes through `TestApi`. Get devices by name with `TestInputDevices` and implement `IDisposable`, so replacing the driver does not leak them (reference `com.fixer33.test-automation.InputSystem` in the hooks asmdef):
+
+```csharp
+sealed class KeyboardDriver : IInputDriver, IDisposable
+{
+    private const string Name = "MyGameTestKeyboard";
+    private Keyboard Keyboard => TestInputDevices.GetOrAdd<Keyboard>(Name);
+
+    // SetButton, SetVector, ReleaseAll queue state events on Keyboard
+
+    public void Dispose() => TestInputDevices.Remove(Name);
+}
+```
+
 ## 4. Live driving from the Editor
 With the `unity` CLI (Play Mode running):
 

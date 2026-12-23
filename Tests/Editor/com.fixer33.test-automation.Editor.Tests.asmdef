@@ -5,7 +5,9 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "com.fixer33.test-automation",
-        "com.fixer33.input-manager"
+        "com.fixer33.input-manager",
+        "com.fixer33.test-automation.InputSystem",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [
         "Editor"
@@ -20,6 +22,12 @@
     "defineConstraints": [
         "UNITY_INCLUDE_TESTS"
     ],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.inputsystem",
+            "expression": "1.4.0",
+            "define": "FIXER33_INPUT_SYSTEM"
+        }
+    ],
     "noEngineReferences": false
 }

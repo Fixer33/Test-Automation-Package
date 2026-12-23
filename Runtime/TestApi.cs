@@ -19,6 +19,9 @@ namespace Fixer33.TestAutomation
         private static Func<Transform> _playerResolver = DefaultPlayerResolver;
         private static IInputDriver _driver;
 
+        /// <summary>Raised before simulated input is sent and when <see cref="Run"/> starts.</summary>
+        internal static event Action SendingInput;
+
         /// <summary>Name of the vector action used for movement.</summary>
         public static string MoveAction { get; set; } = "Move";
 
@@ -59,10 +62,13 @@ namespace Fixer33.TestAutomation
 
         public static void AddStateProvider(string key, Func<object> provider) => StateProviders[key] = provider;
 
+        /// <summary>Replaces the input driver. The previous one releases its input and is disposed if it is IDisposable.</summary>
         public static void UseInputDriver(IInputDriver driver)
         {
-            _driver?.ReleaseAll();
+            var previous = _driver;
+            previous?.ReleaseAll();
             _driver = driver;
+            if (!ReferenceEquals(previous, driver)) (previous as IDisposable)?.Dispose();
         }
 
         // ---------- Setup ----------
@@ -91,21 +97,21 @@ namespace Fixer33.TestAutomation
 
         public static IEnumerator Press(string action, float seconds = 0.1f)
         {
-            InputDriver.SetButton(action, true);
+            BeginInput().SetButton(action, true);
             yield return null;
             yield return null;
             float end = Time.time + seconds;
             while (Time.time < end) yield return null;
-            InputDriver.SetButton(action, false);
+            BeginInput().SetButton(action, false);
             yield return null;
             yield return null;
         }
 
-        public static void Hold(string action) => InputDriver.SetButton(action, true);
+        public static void Hold(string action) => BeginInput().SetButton(action, true);
 
-        public static void Release(string action) => InputDriver.SetButton(action, false);
+        public static void Release(string action) => BeginInput().SetButton(action, false);
 
-        public static void SetMove(Vector2 input) => InputDriver.SetVector(MoveAction, input);
+        public static void SetMove(Vector2 input) => BeginInput().SetVector(MoveAction, input);
 
         public static IEnumerator Move(Vector2 input, float seconds)
         {
@@ -236,6 +242,7 @@ namespace Fixer33.TestAutomation
             if (!Application.isPlaying)
                 throw new TestAutomationException("TestApi.Run needs Play Mode.");
             RunStatus = "running";
+            SendingInput?.Invoke();
             TestRunnerHost.Instance.StartCoroutine(TestRunnerHost.Guarded(routine, error =>
             {
                 RunStatus = error == null ? "passed" : "failed: " + error;
@@ -245,13 +252,21 @@ namespace Fixer33.TestAutomation
 
         // ---------- Internals ----------
 
+        private static IInputDriver BeginInput()
+        {
+            SendingInput?.Invoke();
+            return InputDriver;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetStatics()
+        internal static void ResetStatics()
         {
             Presets.Clear();
             Scenarios.Clear();
             StateProviders.Clear();
             _playerResolver = DefaultPlayerResolver;
+            try { (_driver as IDisposable)?.Dispose(); }
+            catch (Exception e) { Debug.LogException(e); }
             _driver = null;
             MoveAction = "Move";
             WorldToMoveInput = DefaultWorldToMoveInput;
